@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NJ.VTG · สมุดบัญชีร้าน</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;600;700&family=Noto+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F2FC; --surface:#FFFFFF; --ink:#3A3556; --muted:#7D77A0; --line:#E6E1F5;
+  --lilac:#8B7BD8; --on-lilac:#FFFFFF; --lilac-soft:#ECE8FA;
+  --in:#2F9C85; --in-bg:#DDF4EE; --out:#D9667B; --out-bg:#FDE4E9; --butter:#FFE9A8; --on-butter:#5A4710;
+  --shadow:0 6px 18px rgba(139,123,216,.14);
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#1A1728; --surface:#251F3A; --ink:#EEEAFB; --muted:#A8A1CC; --line:#372F55;
+    --lilac:#A99BF0; --on-lilac:#1A1728; --lilac-soft:#2F2850;
+    --in:#6FD6BE; --in-bg:#1B3A36; --out:#F2899C; --out-bg:#44222E; --butter:#4A3F1A; --on-butter:#FFE9A8;
+    --shadow:none; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1A1728; --surface:#251F3A; --ink:#EEEAFB; --muted:#A8A1CC; --line:#372F55;
+  --lilac:#A99BF0; --on-lilac:#1A1728; --lilac-soft:#2F2850;
+  --in:#6FD6BE; --in-bg:#1B3A36; --out:#F2899C; --out-bg:#44222E; --butter:#4A3F1A; --on-butter:#FFE9A8;
+  --shadow:none; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Thai",system-ui,sans-serif;line-height:1.65;font-size:16px}
+main{max-width:640px;margin:0 auto;padding:22px 16px 56px}
+h1,h2,.label,.big{font-family:"Mali","Noto Sans Thai",sans-serif}
+h1{font-size:1.5rem;margin:0;font-weight:700}
+h2{font-size:1.1rem;margin:0 0 12px;font-weight:600}
+.sub{color:var(--muted);margin:2px 0 16px;font-size:.92rem}
+.card{background:var(--surface);border-radius:22px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow);border:1px solid var(--line)}
+.demo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--butter);color:var(--on-butter);border-radius:16px;padding:10px 14px;margin-bottom:16px;font-size:.9rem}
+.demo span{flex:1;min-width:180px}
+.demo button{border:0;border-radius:999px;background:var(--on-butter);color:var(--butter);padding:8px 16px;font-weight:600;cursor:pointer;min-height:40px}
+.monthbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.monthbar .label{font-size:1.2rem;font-weight:600}
+button,select,input{font:inherit;color:inherit}
+.icon-btn{width:44px;height:44px;border-radius:50%;border:0;background:var(--lilac-soft);color:var(--lilac);cursor:pointer;font-size:1.3rem;font-weight:700}
+.icon-btn:hover{filter:brightness(.95)}
+:focus-visible{outline:3px solid var(--lilac);outline-offset:2px}
+.profit{background:var(--butter);color:var(--on-butter);border-radius:18px;padding:16px;text-align:center;margin-bottom:12px}
+.profit small{display:block;font-size:.9rem}
+.big{font-size:2.1rem;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}
+.cheer{font-size:.9rem;margin-top:2px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tot{border-radius:16px;padding:12px 14px}
+.tot.in{background:var(--in-bg);color:var(--in)} .tot.out{background:var(--out-bg);color:var(--out)}
+.tot small{display:block;font-size:.85rem}
+.tot b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.track{height:10px;border-radius:999px;background:var(--in-bg);margin-top:14px;overflow:hidden}
+.fill{height:100%;background:var(--out);border-radius:999px;width:0;transition:width .4s}
+.barcap{font-size:.82rem;color:var(--muted);margin-top:4px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;background:var(--lilac-soft);padding:5px;border-radius:999px}
+.seg label{display:block;text-align:center;padding:9px;border-radius:999px;cursor:pointer;font-weight:500;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label.on-in{background:var(--in);color:#fff;font-weight:600}
+.seg label.on-out{background:var(--out);color:#fff;font-weight:600}
+.seg label:has(input:focus-visible){outline:3px solid var(--lilac);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:var(--muted)}
+.field.full{grid-column:1/-1}
+.field input,.field select{padding:10px 14px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);min-height:46px}
+.field input:focus,.field select:focus{border-color:var(--lilac);outline:0}
+.primary{width:100%;margin-top:14px;min-height:50px;border:0;border-radius:999px;background:var(--lilac);color:var(--on-lilac);font-weight:600;font-size:1rem;cursor:pointer;box-shadow:var(--shadow)}
+.primary:hover{filter:brightness(1.06)}
+.ghost{min-height:44px;padding:0 18px;border:2px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer}
+.list{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.row:last-child{border-bottom:0}
+.ico{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:1.3rem;flex:none}
+.ico.in{background:var(--in-bg)} .ico.out{background:var(--out-bg)}
+.row .main{flex:1;min-width:0}
+.row .t{font-weight:500;overflow-wrap:anywhere}
+.row .d{font-size:.82rem;color:var(--muted)}
+.amt{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt.in{color:var(--in)} .amt.out{color:var(--out)}
+.del{border:0;background:none;color:var(--muted);cursor:pointer;min-width:40px;min-height:44px}
+.del:hover{color:var(--out)}
+.empty{color:var(--muted);padding:12px 0;text-align:center}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;min-width:400px}
+th,td{padding:10px 6px;text-align:right;border-bottom:1px dashed var(--line);font-size:.92rem}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500}
+tr.mrow{cursor:pointer} tr.mrow:hover{background:var(--lilac-soft)}
+tr.cur td:first-child{font-weight:700;color:var(--lilac)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:80px;padding:10px;border:2px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font-size:.8rem}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.note{font-size:.85rem;color:var(--muted);margin:4px 0 8px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.demo[hidden]{display:none}
+.sync{font-size:.82rem;color:var(--muted);margin-bottom:14px}
+.col{min-width:0}
+@media (min-width:900px){
+  main{max-width:1040px;display:grid;grid-template-columns:380px 1fr;column-gap:20px}
+  .hd,.demo{grid-column:1/-1}
+  .col.left{position:sticky;top:16px;align-self:start}
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="hd">
+    <h1>🧺 NJ.VTG</h1>
+    <p class="sub">สมุดบัญชีร้านเสื้อมือสอง · จดง่าย ๆ ดูกำไรทุกเดือน</p>
+    <div class="sync" id="sync">กำลังเชื่อมต่อ…</div>
+  </header>
+
+  <div class="demo" id="demo" hidden>
+    <span>กำลังดูข้อมูลตัวอย่างของเดือนพฤศจิกายน ลองเลื่อนดูได้เลย</span>
+    <button id="clearDemo">ล้างตัวอย่าง เริ่มจดจริง</button>
+  </div>
+
+  <div class="col left">
+    <section class="card" aria-label="สรุปรายเดือน">
+      <div class="monthbar">
+        <button class="icon-btn" id="prev" aria-label="เดือนก่อนหน้า">‹</button>
+        <div class="label" id="monthLabel"></div>
+        <button class="icon-btn" id="next" aria-label="เดือนถัดไป">›</button>
+      </div>
+      <div class="profit"><small>กำไรเดือนนี้</small><div class="big" id="tProfit">฿0</div><div class="cheer" id="cheer"></div></div>
+      <div class="two">
+        <div class="tot in"><small>รายรับ</small><b id="tIn">฿0</b></div>
+        <div class="tot out"><small>รายจ่าย</small><b id="tOut">฿0</b></div>
+      </div>
+      <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+      <div class="barcap" id="barcap"></div>
+    </section>
+
+    <section class="card" aria-label="เพิ่มรายการ">
+      <h2>✏️ เพิ่มรายการ</h2>
+      <div class="seg" role="radiogroup" aria-label="ประเภทรายการ">
+        <label id="lblIn"><input type="radio" name="type" value="in" checked>รายรับ</label>
+        <label id="lblOut"><input type="radio" name="type" value="out">รายจ่าย</label>
+      </div>
+      <div class="grid">
+        <label class="field">วันที่<input type="date" id="date"></label>
+        <label class="field">จำนวนเงิน (บาท)<input type="number" id="amount" inputmode="decimal" min="0" step="any" placeholder="0"></label>
+        <label class="field full">หมวดหมู่<select id="cat"></select></label>
+        <label class="field full">บันทึกเพิ่มเติม (ไม่ใส่ก็ได้)<input type="text" id="note" maxlength="80" placeholder="เช่น เสื้อยืดวินเทจ 3 ตัว"></label>
+      </div>
+      <button class="primary" id="save">บันทึกรายการ</button>
+    </section>
+  </div>
+
+  <div class="col">
+    <section class="card" aria-label="รายการของเดือนนี้">
+      <h2>🧾 รายการเดือนนี้</h2>
+      <ul class="list" id="list"></ul>
+    </section>
+
+    <section class="card" aria-label="เปรียบเทียบรายเดือน">
+      <h2>📅 กำไรแต่ละเดือน</h2>
+      <div class="scroll"><table>
+        <thead><tr><th>เดือน</th><th>รายรับ</th><th>รายจ่าย</th><th>กำไร</th></tr></thead>
+        <tbody id="months"></tbody>
+      </table></div>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>💾 สำรองและกู้คืนข้อมูล</summary>
+        <p class="note">ข้อมูลอยู่ใน Google Sheets ของคุณอยู่แล้ว แต่ยังควรคัดลอกไปเก็บไว้ในโน้ตหรือ LINE Keep เป็นครั้งคราว</p>
+        <textarea id="backup" aria-label="ข้อมูลสำรอง"></textarea>
+        <div class="actions">
+          <button class="ghost" id="copy">คัดลอกข้อมูลสำรอง</button>
+          <button class="ghost" id="restore">กู้คืนจากข้อความที่วาง</button>
+        </div>
+      </details>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var CFG_KEY='nj-cfg', CACHE_KEY='nj-cache';
+  var CATS={
+    in:[['ขายออนไลน์','📱'],['ขายส่ง/เหมา','🛍️'],['รายรับอื่น ๆ','✨']],
+    out:[['ซื้อเสื้อมาขาย','👚'],['ค่าส่ง/แพ็คของ','🚚'],['ค่าถุง/กล่องพัสดุ','📦'],['ค่าเช่าที่/ค่าไฟ','🏠'],['ซัก/ซ่อม/รีด','🧼'],['อุปกรณ์ (ไม้แขวน ถุง ป้าย)','🪝'],['รายจ่ายอื่น ๆ','🧾']]
+  };
+  var ICON={};['in','out'].forEach(function(t){CATS[t].forEach(function(c){ICON[c[0]]=c[1]})});
+  var SAMPLE=[
+    [1,'in',1250,'เสื้อยืดวินเทจ 5 ตัว'],[2,'in',890,''],[3,'in',640,''],[5,'in',1580,'แจ็กเก็ตยีนส์'],[7,'in',2100,'วันหยุด ออเดอร์เยอะ'],
+    [8,'in',760,''],[10,'in',3200,'เหมา 20 ตัว','ขายส่ง/เหมา'],[12,'in',980,''],[14,'in',1340,''],[15,'in',1750,''],[18,'in',920,''],
+    [20,'in',2450,''],[22,'in',1120,''],[25,'in',1890,'โปรลดปลายเดือน'],[28,'in',1480,''],[29,'in',2300,''],
+    [1,'out',4500,'ตลาดนัดกระสอบ','ซื้อเสื้อมาขาย'],[1,'out',3500,'','ค่าเช่าที่/ค่าไฟ'],[6,'out',180,'','ค่าส่ง/แพ็คของ'],
+    [11,'out',450,'','ซัก/ซ่อม/รีด'],[13,'out',240,'','ค่าส่ง/แพ็คของ'],[16,'out',3800,'เหมาจากญี่ปุ่น','ซื้อเสื้อมาขาย'],
+    [19,'out',320,'ไม้แขวน','อุปกรณ์ (ไม้แขวน ถุง ป้าย)'],[21,'out',210,'','ค่าถุง/กล่องพัสดุ'],[26,'out',2200,'','ซื้อเสื้อมาขาย'],[27,'out',380,'','ซัก/ซ่อม/รีด']
+  ];
+  var cfg=null, entries=[], demoDismissed=false, ready=false, busy=0, first=true;
+  var cur=ymd(new Date()).slice(0,7);
+
+  function $(id){return document.getElementById(id)}
+  function ymd(d){var m=d.getMonth()+1,day=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(day<10?'0':'')+day}
+  function baht(n){return (n<0?'−':'')+'฿'+Math.abs(n).toLocaleString('th-TH',{maximumFractionDigits:2})}
+  function monthName(ym,s){var p=ym.split('-');return new Date(+p[0],+p[1]-1,1).toLocaleDateString('th-TH',{month:s?'short':'long',year:'numeric'})}
+  function dayName(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})}
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('show')},2800)}
+  function curType(){return document.querySelector('input[name=type]:checked').value}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function sum(l,t){return l.filter(function(e){return e.type===t}).reduce(function(a,e){return a+e.amount},0)}
+  function sample(){return SAMPLE.map(function(s,i){return {id:i+1,type:s[1],date:'2026-11-'+(s[0]<10?'0':'')+s[0],amount:s[2],note:s[3],cat:s[4]||(s[1]==='in'?'ขายออนไลน์':'ค่าส่ง/แพ็คของ')}})}
+  function isDemo(){return ready&&!entries.length&&!demoDismissed}
+  function view(){return isDemo()?sample():entries}
+  function lsGet(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+  // ---- Google Apps Script API ----
+  function api(){return cfg.url+(cfg.url.indexOf('?')<0?'?':'&')}
+  function get(){return fetch(api()+'key='+encodeURIComponent(cfg.key)+'&t='+Date.now()).then(function(r){return r.json()})}
+  function post(o){
+    o.key=cfg.key;
+    return fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)})
+      .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'error');return j});
+  }
+  function clean(list){return (list||[]).filter(function(e){return e&&(e.type==='in'||e.type==='out')&&typeof e.date==='string'&&e.amount>0})}
+  function setSync(t){$('sync').innerHTML=t+' <button class="ghost" id="refresh" style="min-height:32px;padding:0 12px;font-size:.8rem">รีเฟรช</button>';$('refresh').onclick=load}
+
+  function load(){
+    if(!cfg||busy>0)return Promise.resolve();
+    setSync('กำลังซิงค์…');
+    return get().then(function(j){
+      if(!j.ok){setSync('⚠️ รหัสผ่านไม่ตรง ตั้งค่าการเชื่อมต่อใหม่ได้ที่ส่วนสำรองข้อมูลด้านล่าง');if(!ready)showSetup('รหัสผ่านไม่ตรงกับที่ตั้งไว้ใน Apps Script');return}
+      entries=clean(j.entries);demoDismissed=!!j.demoDismissed;lsSet(CACHE_KEY,entries);
+      ready=true;if(first){first=false;if(isDemo())cur='2026-11'}
+      setSync('☁️ ซิงค์กับ Google Sheets แล้ว · '+new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}));render();
+    }).catch(function(){
+      var c=lsGet(CACHE_KEY);
+      if(!ready&&c){entries=clean(c);ready=true;first=false}
+      setSync('📴 เชื่อมไม่ได้ตอนนี้ แสดงข้อมูลล่าสุดที่เก็บไว้ในเครื่อง');render();
+    });
+  }
+
+  function showSetup(msg){
+    if($('setup'))return;
+    var s=document.createElement('section');s.className='card';s.id='setup';s.style.gridColumn='1/-1';
+    s.innerHTML='<h2>🔗 เชื่อมต่อ Google Sheets</h2><p class="note">วางลิงก์ Web App จาก Apps Script และรหัสผ่านที่ตั้งไว้ใน Code.gs (ทำครั้งเดียวต่อเครื่อง)</p>'+
+      (msg?'<p class="note" style="color:var(--out)">'+esc(msg)+'</p>':'')+
+      '<div class="grid"><label class="field full">ลิงก์ Web App<input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec"></label>'+
+      '<label class="field full">รหัสผ่าน<input type="text" id="cfgKey" autocomplete="off"></label></div>'+
+      '<button class="primary" id="cfgGo">เชื่อมต่อ</button><button class="ghost" id="cfgLater" style="width:100%;margin-top:8px">ไว้ทีหลัง ขอดูตัวอย่างก่อน</button>';
+    var m=document.querySelector('main');m.insertBefore(s,m.children[1]);
+    var old=cfg||{};$('cfgLater').onclick=function(){s.remove()};$('cfgUrl').value=old.url||'';$('cfgKey').value=old.key||'';
+    $('cfgGo').onclick=function(){
+      var u=$('cfgUrl').value.trim(),k=$('cfgKey').value.trim();
+      if(u.indexOf('https://script.google.com/')!==0&&u.indexOf('https://script.googleusercontent.com/')!==0){toast('ลิงก์ต้องขึ้นต้นด้วย https://script.google.com/');return}
+      if(!k){toast('ใส่รหัสผ่านด้วยนะ');return}
+      cfg={url:u,key:k};$('cfgGo').textContent='กำลังตรวจสอบ…';
+      get().then(function(j){
+        if(!j.ok){cfg=lsGet(CFG_KEY);$('cfgGo').textContent='เชื่อมต่อ';toast('รหัสผ่านไม่ตรง ลองใหม่นะ');return}
+        lsSet(CFG_KEY,{url:u,key:k});s.remove();ready=false;first=true;load();toast('เชื่อมต่อแล้ว 🎉');
+      }).catch(function(){cfg=lsGet(CFG_KEY);$('cfgGo').textContent='เชื่อมต่อ';toast('เชื่อมต่อไม่ได้ เช็คลิงก์ และตั้งค่า "ทุกคน" ตอน Deploy')});
+    };
+  }
+
+  function fillCats(){
+    var t=curType();$('cat').innerHTML=CATS[t].map(function(c){return '<option>'+c[0]+'</option>'}).join('');
+    $('lblIn').className=t==='in'?'on-in':'';$('lblOut').className=t==='out'?'on-out':'';
+  }
+
+  function render(){
+    var demo=isDemo(),data=view();
+    $('demo').hidden=!demo;
+    $('monthLabel').textContent=monthName(cur);
+    var list=data.filter(function(e){return e.date.slice(0,7)===cur}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.id>a.id?1:-1)});
+    var i=sum(list,'in'),o=sum(list,'out'),p=i-o;
+    $('tIn').textContent=baht(i);$('tOut').textContent=baht(o);$('tProfit').textContent=baht(p);
+    $('cheer').textContent=!ready?'':!list.length?'ยังไม่มีรายการในเดือนนี้':p>0?'เดือนนี้มีกำไร เก่งมาก 🎉':p<0?'เดือนนี้ขาดทุนนิดหน่อย สู้ ๆ นะ 💪':'เดือนนี้เสมอตัว';
+    var pct=i>0?Math.round(o/i*100):(o>0?100:0);
+    $('fill').style.width=Math.min(pct,100)+'%';
+    $('barcap').textContent=list.length?'รายจ่ายคิดเป็น '+pct+'% ของรายรับ':'';
+    $('list').innerHTML=!ready?'<li class="empty">'+(cfg?'กำลังโหลดข้อมูล…':'เชื่อมต่อ Google Sheets ก่อนนะ')+'</li>':list.length?list.map(function(e){
+      return '<li class="row"><div class="ico '+e.type+'">'+(ICON[e.cat]||'🧾')+'</div><div class="main"><div class="t">'+esc(e.cat)+'</div><div class="d">'+dayName(e.date)+(e.note?' · '+esc(e.note):'')+'</div></div>'+
+        '<div class="amt '+e.type+'">'+(e.type==='in'?'+':'−')+baht(e.amount)+'</div>'+
+        '<button class="del" data-id="'+esc(e.id)+'" aria-label="ลบรายการ">✕</button></li>';
+    }).join(''):'<li class="empty">ยังไม่มีรายการ เริ่มจดรายการแรกได้เลย 🌷</li>';
+    var by={};data.forEach(function(e){var m=e.date.slice(0,7);(by[m]=by[m]||[]).push(e)});
+    by[cur]=by[cur]||[];
+    $('months').innerHTML=Object.keys(by).sort().reverse().map(function(m){
+      var a=sum(by[m],'in'),b=sum(by[m],'out'),c=a-b;
+      return '<tr class="mrow'+(m===cur?' cur':'')+'" data-m="'+m+'" tabindex="0"><td>'+monthName(m,true)+'</td><td>'+baht(a)+'</td><td>'+baht(b)+'</td><td style="color:'+(c<0?'var(--out)':'var(--in)')+';font-weight:600">'+baht(c)+'</td></tr>';
+    }).join('');
+    var bk=$('backup');if(document.activeElement!==bk)bk.value=demo?'':JSON.stringify(entries);
+  }
+
+  function shift(n){var p=cur.split('-');cur=ymd(new Date(+p[0],+p[1]-1+n,1)).slice(0,7);render()}
+  function write(fn,okMsg){
+    busy++;
+    return fn().then(function(){busy--;if(okMsg)toast(okMsg);return load()},function(){busy--;toast('บันทึกลงชีตไม่สำเร็จ ลองใหม่อีกครั้งนะ');return load()});
+  }
+  $('prev').onclick=function(){shift(-1)};
+  $('next').onclick=function(){shift(1)};
+  document.querySelectorAll('input[name=type]').forEach(function(r){r.onchange=fillCats});
+  $('clearDemo').onclick=function(){
+    if(!cfg){showSetup();return}
+    cur=ymd(new Date()).slice(0,7);demoDismissed=true;render();toast('ล้างตัวอย่างแล้ว เริ่มจดของจริงได้เลย');
+    write(function(){return post({action:'dismissDemo'})});
+  };
+  $('save').onclick=function(){
+    if(!cfg){showSetup();return}
+    if(!ready)return;
+    if(isDemo()){toast('ตอนนี้เป็นข้อมูลตัวอย่าง กด “ล้างตัวอย่าง เริ่มจดจริง” ก่อนนะ');return}
+    var amt=parseFloat($('amount').value),date=$('date').value;
+    if(!date){toast('เลือกวันที่ก่อนนะ');return}
+    if(!(amt>0)){toast('ใส่จำนวนเงินมากกว่า 0 นะ');$('amount').focus();return}
+    var e={id:Date.now(),type:curType(),date:date,amount:amt,cat:$('cat').value,note:$('note').value.trim()};
+    entries.push(e);cur=date.slice(0,7);$('amount').value='';$('note').value='';render();$('amount').focus();
+    write(function(){return post({action:'add',entry:e})},'บันทึกแล้ว 💖');
+  };
+  $('list').onclick=function(ev){
+    var b=ev.target.closest('.del');if(!b)return;
+    if(isDemo()){toast('นี่คือข้อมูลตัวอย่าง กดล้างตัวอย่างก่อนนะ');return}
+    if(!confirm('ลบรายการนี้?'))return;
+    var id=b.dataset.id;entries=entries.filter(function(e){return String(e.id)!==id});render();
+    write(function(){return post({action:'delete',id:id})});
+  };
+  function pick(ev){var r=ev.target.closest('tr.mrow');if(r){cur=r.dataset.m;render();window.scrollTo({top:0})}}
+  $('months').onclick=pick;
+  $('months').onkeydown=function(ev){if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(ev)}};
+  $('copy').onclick=function(){
+    var t=$('backup');t.select();
+    function ok(){toast('คัดลอกแล้ว')}
+    try{navigator.clipboard.writeText(t.value).then(ok,function(){document.execCommand('copy');ok()})}
+    catch(e){try{document.execCommand('copy');ok()}catch(x){toast('คัดลอกเองจากช่องข้อความนะ')}}
+  };
+  $('restore').onclick=function(){
+    if(!cfg){showSetup();return}
+    var d;try{d=JSON.parse($('backup').value);if(!Array.isArray(d))throw 0}catch(e){toast('ข้อมูลไม่ถูกต้อง วางข้อความสำรองให้ครบนะ');return}
+    d=clean(d).map(function(e,i){return {id:e.id||Date.now()+i,type:e.type,date:e.date,amount:+e.amount,cat:String(e.cat||''),note:String(e.note||'')}});
+    if(!confirm('กู้คืน '+d.length+' รายการ? ข้อมูลในชีตจะถูกแทนที่'))return;
+    write(function(){return post({action:'replace',entries:d})},'กู้คืนแล้ว');
+  };
+  var act=document.querySelector('.actions'),sb=document.createElement('button');
+  sb.className='ghost';sb.textContent='ตั้งค่าการเชื่อมต่อ';sb.onclick=function(){showSetup()};act.appendChild(sb);
+
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+  setInterval(function(){if(!document.hidden)load()},60000);
+
+  $('date').value=ymd(new Date());
+  fillCats();
+  cfg=lsGet(CFG_KEY);
+  if(cfg&&cfg.url&&cfg.key){var c=lsGet(CACHE_KEY);if(c){entries=clean(c);ready=true;first=false}render();load()}
+  else{cfg=null;ready=true;first=false;cur='2026-11';setSync('👀 กำลังดูตัวอย่าง (ยังไม่ได้เชื่อมต่อ Google Sheets)');render();showSetup()}
+})();
+</script>
+</body>
+</html>
